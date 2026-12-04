@@ -47,6 +47,6 @@
   "scripts/05_decision_value.py": "5d1d508c6892f710fe5e6dfb6002e9f086284a41e6da7fe8b2cae45a4ec9690e",
   "scripts/06_allocation_scenarios.py": "5748bb5da3a595a31c0437a6ec0d065139fa8803032c4e44dc3f34d23d8da444",
   "scripts/07_tables.py": "9f71c1e16615f1693619a9e6935babd0ed74469ed110e41fb68ef6c1c7ef0218",
-  "scripts/08_figures.py": "2a8ed64841977b31ab2a42d2d2172bb9cc15d6161c1ca9fcaa2e450dbf2d5fd3",
+  "scripts/08_figures.py": "db572186baa30168c10469ccb94a5720a6753319c4fb9a42bb162e647b443d4c",
   "scripts/run_all.py": "aa83f666f1b5e12f81bef2cff89fbd508bc41ba885b3962917441778e5e7c448"
 }
