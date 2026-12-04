@@ -4,7 +4,7 @@
 No modelling happens here. Each table is a selection or a simple count taken from files the earlier
 stages wrote, so every number in the paper traces to one file. Files are named by their number in the
 paper (Table 1, the model coefficients and their sources, is text): Table2_... to Table4_... for the main
-text, Fig5_robust_budgets (the values plotted in Fig. 5) and TableS2_... to TableS20_... for the
+text, Fig5_robust_budgets (the values plotted in Fig. 5) and TableS2_... to TableS21_... for the
 Supporting Information (Table S1, the sources of prices, costs and charges, comes from the input files). extra_three_vs_four_crops.csv is not used in the paper.
 
 Main-text evaluation design: decision-time forecasts (trained on outcomes up to year t-2), tested on
@@ -511,6 +511,12 @@ def table_s19_s20():
     assert len(tables["TableS20_rule_baselines"]) == 10
 
 
+def table_s21():
+    """Table S21: the budget counted as net depletion (Boro coefficient lowered by its return flow)."""
+    tables["TableS21_depletion_budget"] = pd.read_csv(G / "extensions" / "ext_35_depletion_budget.csv")
+    assert len(tables["TableS21_depletion_budget"]) == 8
+
+
 def extra():
     """Extra table (not in the paper): the model with and without maize."""
     # --- Extra table (not in the paper): the model with and without maize ---
@@ -563,6 +569,7 @@ TABLES = {
     "TableS18": table_s18,
     "TableS19": table_s19_s20,
     "TableS20": table_s19_s20,
+    "TableS21": table_s21,
     "extra": extra,
 }
 

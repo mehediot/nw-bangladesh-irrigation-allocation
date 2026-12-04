@@ -451,9 +451,9 @@ def fig3():
     boro = pd.read_csv(X / "ext_10_district_boro_share.csv")
     ORDER_SHARE = boro.sort_values("boro_water_share").district.tolist()  # low to high (bottom to top)
     e6 = pd.read_csv(X / "ext_06_pm_deficit_district.csv").set_index("district").loc[ORDER_SHARE]
-    fig = plt.figure(figsize=(W, 3.9))
+    fig = plt.figure(figsize=(W, 6.4))
     gs = fig.add_gridspec(
-        1, 2, width_ratios=[1.15, 1], wspace=0.06, left=0.15, right=0.93, bottom=0.13, top=0.9
+        1, 2, width_ratios=[1.15, 1], wspace=0.06, left=0.15, right=0.93, bottom=0.585, top=0.955
     )
     ax = fig.add_subplot(gs[0])
     yy = np.arange(len(e6))
@@ -525,12 +525,55 @@ def fig3():
         s.set_visible(False)
     ax.set_xlabel("Budget ratio")
     ax.set_ylim(len(e6) - 0.5 + 0.35 + 0.2, -0.5 - 0.35) if False else None
-    cax = fig.add_axes([0.945, 0.25, 0.012, 0.5])
+    cax = fig.add_axes([0.945, 0.66, 0.012, 0.24])
     cb = fig.colorbar(im, cax=cax)
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=2, labelsize=6.3)
     cb.set_label("% of baseline Boro area", fontsize=6.5)
     ax.set_title("(b) Smallest possible cut in Boro area (%)", loc="left", fontweight="bold", pad=5)
+    # (c)-(e) where land leaves irrigated cropping: smallest fallow share of each district's land pool
+    dm = pd.read_csv(X / "ext_34_district_fallow_map.csv").set_index("district")
+    norm = Normalize(0, 20)
+    gm = fig.add_gridspec(1, 3, wspace=0.04, left=0.02, right=0.86, bottom=0.02, top=0.435)
+    MAPS = [
+        ("min_fallow_pct_budget_0_90", "c", "10% cut\n(budget 0.90)"),
+        ("min_fallow_pct_budget_0_80", "d", "20% cut\n(budget 0.80)"),
+        ("min_fallow_pct_budget_0_80_awd_half_20pct", "e", "20% cut, AWD on half\nthe Boro area (20% saving)"),
+    ]
+    for k, (col, letter, title) in enumerate(MAPS):
+        ax = fig.add_subplot(gm[k])
+        v = dm[col]
+        choropleth(ax, v.to_dict(), PURPLES, norm, lw=0.5)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for s_ in ax.spines.values():
+            s_.set_visible(False)
+        for d in sorted(study):
+            sh_ = np.array(SHIFT.get(d, (0.0, 0.0)))
+            x_, y_ = cen[d] + sh_
+            out = np.hypot(*sh_) > 0.2  # label outside the district, on a leader line (as in Fig. 1)
+            if out:
+                ax.plot([cen[d][0], x_ - 0.04], [cen[d][1], y_ - 0.03], color=INK, lw=0.5, zorder=5)
+            ax.text(
+                x_,
+                y_,
+                f"{v[d]:.0f}" if v[d] >= 0.5 else "<1",
+                ha="center",
+                va="center",
+                fontsize=MIN_PT,
+                color=INK if (out or v[d] <= 12) else "white",
+                path_effects=halo if out else None,
+                zorder=6,
+            )
+        share = (v * dm.land_pool_ha).sum() / dm.land_pool_ha.sum()
+        kha = (v * dm.land_pool_ha).sum() / 100 / 1000
+        ax.set_xlabel(f"All 16 districts: {share:.1f}% ({kha:.0f} thousand ha)", fontsize=6.8, labelpad=3)
+        ax.set_title(f"({letter}) {title}", loc="left", fontweight="bold", pad=3, fontsize=7.5, va="bottom")
+    cax = fig.add_axes([0.875, 0.08, 0.014, 0.28])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=PURPLES), cax=cax)
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(length=2, labelsize=6.3)
+    cb.set_label("Smallest fallow\n(% of district land pool)", fontsize=6.5)
     save(fig, "Fig3_feasibility")
 
 
@@ -698,11 +741,11 @@ def fig5():
         2,
         figsize=(W, 3.35),
         sharey=True,
-        gridspec_kw=dict(wspace=0.1, left=0.075, right=0.94, bottom=0.235, top=0.83),
+        gridspec_kw=dict(wspace=0.1, left=0.075, right=0.94, bottom=0.215, top=0.83),
     )
     SETSTY = [
-        ("temporal_cv", "Temporal NIR deviation (year-to-year CV)", "#d9622b", "o", -0.09),
-        ("spatial_upper", "Spatial upper NIR (range across districts)", BLUES[6], "s", 0.09),
+        ("temporal_cv", "Temporal set\n(year-to-year CV)", "#d9622b", "o", -0.09),
+        ("spatial_upper", "Spatial set\n(range across districts)", BLUES[6], "s", 0.09),
     ]
     for ax, tg in zip(axes, (80, 90)):
         for spec, lab, colr, mk, dx in SETSTY:
@@ -742,28 +785,24 @@ def fig5():
             sec.set_yticklabels(["0%", "5%", "10%", "15%", "20%"])
             sec.tick_params(length=2, labelsize=MIN_PT)
             sec.set_ylabel("Cut in the budget", fontsize=6.8)
-    sp = t6[(t6.uncertainty_set == "spatial_upper") & (t6.gamma == 1)].iloc[0]
-    n_inf = 48 - int(sp["feasible_cases_of_48_at_budget_0.80"])
-    axes[0].annotate(f"spatial set: {n_inf} of 48 cases cannot\nkeep 80% of their Boro at 0.80",
-                     xy=(1.09, float(sp.budget_needed_to_hold_80pct_worst_case)), xytext=(1.45, 0.965),
-                     fontsize=MIN_PT, color=BLUES[6], ha="left", va="center",
-                     arrowprops=dict(arrowstyle="-", color=BLUES[6], lw=0.6))
     top = max(t6[f"budget_needed_to_hold_{tg}pct_worst_case"].max() for tg in (80, 90))
     axes[0].set_ylabel("Budget ratio needed (48 district-years)")
     axes[0].set_ylim(0.76, max(1.01, top + 0.02))
-    axes[0].plot([], [], "o", ms=4.5, mfc="white", mec=MUTED, mew=1.1, label="Median case")
-    axes[0].plot([], [], "o", ms=4.5, color=MUTED, label="Worst case")
+    for spec, lab, colr, mk, dx in SETSTY:  # direct labels next to the median lines in (a)
+        g = t6[(t6.uncertainty_set == spec) & (t6.gamma == 2)].iloc[0]
+        yv = float(g.budget_needed_to_hold_80pct_median)
+        lab1 = lab if spec == "spatial_upper" else lab.replace("\n", " ")
+        axes[0].text(2.0 if spec == "spatial_upper" else 2.55, yv + (0.028 if spec == "spatial_upper" else -0.009), lab1,
+                     ha="center",
+                     va="bottom" if spec == "spatial_upper" else "top", fontsize=MIN_PT, color=colr,
+                     fontweight="bold", linespacing=0.95,
+                     path_effects=[withStroke(linewidth=2, foreground="white")])
+    axes[0].plot([], [], "o", ms=4.5, mfc="white", mec=MUTED, mew=1.1, label="median case")
+    axes[0].plot([], [], "o", ms=4.5, color=MUTED, label="worst case (stem)")
     hd, lb = axes[0].get_legend_handles_labels()
-    fig.legend(
-        hd,
-        lb,
-        loc="lower center",
-        bbox_to_anchor=(0.53, 0.0),
-        ncol=4,
-        fontsize=MIN_PT,
-        handlelength=1.6,
-        columnspacing=1.6,
-    )  # below the panels: clear of the reference lines
+    keep = [i for i, l in enumerate(lb) if l in ("median case", "worst case (stem)")]
+    fig.legend([hd[i] for i in keep], [lb[i] for i in keep], loc="lower center", bbox_to_anchor=(0.53, 0.0),
+               ncol=2, fontsize=MIN_PT, handlelength=1.2, columnspacing=2.0)  # marker key only
     fig.suptitle("Uncertain crop water needs shrink the safe cut: 7–10% with the spatial set, "
                  "13–16% with the temporal set (worst cases, Γ = 1–4)", x=0.075, ha="left", fontsize=8,
                  fontweight="bold", y=0.985)
@@ -868,14 +907,11 @@ def fig7():
     KS = sorted(lw8.low_water_crop_limit_x_baseline.unique())
     xk = np.arange(len(KS))
     KLAB = ["observed\nmaximum"] + [f"{k:g}×\nbaseline" for k in KS[1:]]
-    C6 = CROPS_A + ["Lentil", "Mustard"]
-    COL6 = {**CROP_COL, "Lentil": "#e87ba4", "Mustard": "#6250d6"}
-    HATCH6 = {**CROP_HATCH, "Lentil": "\\\\\\\\", "Mustard": "++"}
     fig, (ax, ax2) = plt.subplots(
         1,
         2,
-        figsize=(W, 3.0),
-        gridspec_kw=dict(wspace=0.46, left=0.075, right=0.985, bottom=0.2, top=0.88, width_ratios=[1, 1.02]),
+        figsize=(W, 2.85),
+        gridspec_kw=dict(wspace=0.3, left=0.075, right=0.985, bottom=0.2, top=0.88, width_ratios=[1, 1.08]),
     )
     for name, lab, colr, mk in (
         ("none", "Conventional irrigation", BLUES[5], "o"),
@@ -916,52 +952,37 @@ def fig7():
     ax.set_axisbelow(True)
     ax.legend(loc="upper right", fontsize=6.3, handlelength=1.8)
     panel(ax, "a", "Fallow falls only far beyond 2015–2025 areas")
+    # (b) where the land goes: one line per land use, same x as (a), labelled at the line end
     g = lw8[lw8.awd == "none"].sort_values("low_water_crop_limit_x_baseline")
-    left = np.zeros(len(g))
-    for c in C6 + ["Fallow"]:
-        v = 100 * g[f"{c.split()[0].lower()}_thousand_ha"].to_numpy() / g.land_pool_thousand_ha.to_numpy()
-        fallow = c == "Fallow"
-        ax2.barh(
-            xk,
-            v - 0.35,
-            left=left + 0.175,
-            height=0.66,
-            color="#d9d7d0" if fallow else COL6[c],  # same fallow colour as Fig. 4
-            edgecolor="white",
-            hatch="" if fallow else HATCH6[c],
-            lw=0,
-            label="Fallow" if fallow else CROP_LABEL.get(c, c),
-        )
-        for xi, (l, vi) in enumerate(zip(left, v)):
-            if vi >= 4.5:
-                ax2.text(
-                    l + vi / 2,
-                    xi,
-                    f"{vi:.0f}",
-                    ha="center",
-                    va="center",
-                    fontsize=6,
-                    color=INK,
-                    path_effects=[withStroke(linewidth=1.6, foreground="white")],
-                )
-        left += v
-    ax2.set_yticks(xk)
-    ax2.set_yticklabels([l.replace("\n", " ") for l in KLAB], fontsize=6.4)
-    ax2.invert_yaxis()
-    ax2.tick_params(axis="y", length=0)
-    ax2.set_xlim(0, 100)
-    ax2.set_xlabel("Share of the six-crop land pool (%)")
-    ax2.spines["left"].set_visible(False)
-    ax2.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.2),
-        ncol=7,
-        fontsize=6.1,
-        handlelength=1.1,
-        columnspacing=0.8,
-        handletextpad=0.35,
-    )
-    panel(ax2, "b", "Mustard takes the released land (least-fallow plan)")
+    other = g.wheat_thousand_ha + g.potato_thousand_ha + g.maize_thousand_ha
+    boro = float(g.boro_thousand_ha.iloc[0])
+    assert np.allclose(g.boro_thousand_ha, boro)  # the Boro floor binds: Boro is the same in every case
+    LINES = [
+        (g.mustard_thousand_ha, "Mustard", "#6250d6", "D"),
+        (other, "Wheat, potato\nand maize", "#c26a00", "^"),
+        (g.min_fallow_thousand_ha, "Fallow", "#8c8a83", "o"),
+        (g.lentil_thousand_ha, "Lentil", "#d4578c", "v"),
+    ]
+    for vals, lab, colr, mk in LINES:
+        vals = np.asarray(vals, dtype=float)
+        ax2.plot(xk, vals, color=colr, lw=1.6, marker=mk, ms=4.0, mfc="white", mew=1.1, zorder=3)
+        for xi in (0, len(xk) - 1):
+            ax2.text(xi, vals[xi] + 22, f"{vals[xi]:.0f}", ha="center", va="bottom", fontsize=6.1, color=INK,
+                     path_effects=[withStroke(linewidth=1.6, foreground="white")], zorder=4)
+        ax2.text(len(xk) - 1 + 0.18, vals[-1], lab, ha="left", va="center", fontsize=6.4, color=colr,
+                 fontweight="bold", linespacing=0.95)
+    ax2.set_xticks(xk)
+    ax2.set_xticklabels(KLAB, fontsize=6.4)
+    ax2.set_xlim(-0.45, len(KS) - 0.5 + 0.95)
+    ax2.set_ylim(0, 850)
+    ax2.spines["bottom"].set_bounds(-0.45, len(KS) - 0.5)
+    ax2.set_xlabel("Largest lentil and mustard area allowed in a district")
+    ax2.set_ylabel("Area in the least-fallow plan (thousand ha)")
+    ax2.yaxis.grid(True)
+    ax2.set_axisbelow(True)
+    ax2.text(0.02, 0.97, f"Boro rice stays at {boro:,.0f} thousand ha (its floor)", transform=ax2.transAxes,
+             ha="left", va="top", fontsize=6.2, color=MUTED)
+    panel(ax2, "b", "Mustard replaces fallow and part of the other crops")
     save(fig, "Fig7_low_water_crops")
 
     print("FIGURES COMPLETE", len(list(O.glob("*.png"))))
@@ -1021,7 +1042,7 @@ def fig8():
             if r.settings == 1:
                 lo, hi = sorted((0.0, r.low_change))
             if abs(lo) < 1e-9 and abs(hi) < 1e-9:
-                ax.plot(0, yy, "o", ms=2.6, color=LIGHT, zorder=3)
+                ax.plot(0, yy, "o", ms=3.0, mfc="white", mec=MUTED, mew=0.6, zorder=3)
                 continue
             if r.settings == 1:  # one alternative: a thin stem from the main case to its value
                 ax.hlines(yy, lo, hi, color=col, lw=1.0, zorder=2)
@@ -1063,8 +1084,8 @@ def fig8():
         ax.set_ylim(ymax - 0.4, -0.7)
     fig.suptitle("Budget 0.80: water, land and policy settings move the fallow; prices move only the net return",
                  x=0.012, ha="left", fontsize=8, fontweight="bold", y=0.985)
-    fig.text(0.012, 0.925, "Change from the main case when one input takes its alternative values. "
-             "Bars span the range over the alternatives; a dot is a single alternative; a grey dot means no change.",
+    fig.text(0.012, 0.925, "Change from the main case: bar = range over the alternatives; "
+             "dot = one alternative; open circle on the zero line = no change.",
              fontsize=MIN_PT, color=MUTED, ha="left")
     save(fig, "Fig8_sensitivity")
 

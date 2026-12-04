@@ -1,5 +1,13 @@
 # Change log
 
+## 1.1.3 (December 2026)
+
+- New output `extensions/ext_34_district_fallow_map.csv` (stage 6): the smallest fallow share of each district at budgets 0.90 and 0.80, and at 0.80 with AWD on half the Boro area at a 20% saving. It is drawn from the same model calls as `ext_04` and `ext_26` and checked against them inside the script.
+- New output `extensions/ext_35_depletion_budget.csv` (stage 6) and Table S21 (stage 7): the budget counted as net depletion (Boro coefficient lowered by a return share of 0, 16.5% and 33%, after Tulip et al. 2022, other crops unchanged), and one regional budget in place of district budgets.
+- The run now ends with 94 exact CSV matches; the other 91 tables are byte-identical to 1.1.2.
+- Fig. 3 gains three maps (c–e) of these values.
+- Figs. 5, 7 and 8 redrawn (direct labels in Fig. 5, line chart in Fig. 7b, open circle for "no change" in Fig. 8); same data.
+
 ## 1.1.2 (November 2026)
 
 Presentation changes only; all 91 output tables are unchanged in content.

@@ -44,6 +44,8 @@ Outputs (generated/extensions/):
   ext_31_awd_yield_grid.csv               AWD water saving x Boro yield effect, crossed (budget 0.80)
   ext_32_land_accounting_check.csv        largest irrigated area with no land balance (budgets 0.80 and 0.90)
   ext_33_rule_baselines.csv               two simple allocation rules against the optimised plans
+  ext_34_district_fallow_map.csv          smallest fallow share by district at 10% and 20% cuts, and with AWD (Fig. 3 maps)
+  ext_35_depletion_budget.csv             budget as net depletion (Boro coefficient lowered by return flow); one regional budget
 """
 import argparse
 from pathlib import Path
@@ -1087,6 +1089,122 @@ assert (
     )
 ).all()  # more adoption never needs more fallow
 awd_curve.to_csv(O / "ext_26_awd_fallow_curve.csv", index=False)
+
+# ext_34: smallest fallow share of each district for the result maps (Fig. 5): 10% and 20% cuts,
+# and the 20% cut with AWD on half the Boro area at a 20% saving
+cf_awd = awd_coef(0.20, 0.5)
+dist_rows = []
+for d in DISTRICTS:
+    u9, u8 = min_fallow(d, 0.9), min_fallow(d, 0.8)
+    ua = min_fallow(d, 0.8, coef=cf_awd(d), bcoef=fixed_coef(d))
+    dist_rows.append(
+        dict(
+            district=d,
+            land_pool_ha=A0[d],
+            min_fallow_pct_budget_0_90=100 * u9 / A0[d],
+            min_fallow_pct_budget_0_80=100 * u8 / A0[d],
+            min_fallow_pct_budget_0_80_awd_half_20pct=100 * ua / A0[d],
+        )
+    )
+dist_map = pd.DataFrame(dist_rows)
+_m4 = min_fallow_table[
+    (min_fallow_table.scope == "four_crops") & (min_fallow_table.caps == CAP0) & (min_fallow_table.boro_floor == 0.8)
+]
+for rho, col in ((0.9, "min_fallow_pct_budget_0_90"), (0.8, "min_fallow_pct_budget_0_80")):
+    ref = _m4[np.isclose(_m4.budget_ratio, rho) & (_m4.district != "REGION")].set_index("district").min_fallow_pct
+    assert np.allclose(dist_map.set_index("district")[col], ref.loc[DISTRICTS], atol=1e-9), rho
+_reg = awd_curve[np.isclose(awd_curve.water_saving, 0.2) & np.isclose(awd_curve.adoption_share, 0.5)
+                 & np.isclose(awd_curve.budget_ratio, 0.8)].min_fallow_pct.iloc[0]
+assert abs((dist_map.min_fallow_pct_budget_0_80_awd_half_20pct * dist_map.land_pool_ha).sum() / A_TOTAL - _reg) < 1e-9
+dist_map.to_csv(O / "ext_34_district_fallow_map.csv", index=False)
+
+# ext_35: the budget counted as net depletion of the aquifer. About a third of dry-season irrigation in
+# northwest Rajshahi returns to the aquifer, mostly from rice fields (Tulip et al. 2022). Lowering only the
+# Boro coefficient by a return share r (0, half of a third, a third), with the other crops unchanged, is a
+# bound that favours Boro: return flow from the other crops would narrow the gap again. Budget and plans
+# both use the lowered coefficient, so rho is a share of baseline depletion.
+E0_REGION = sum(1000 * area0[d] @ (y_main[d] * KCAL_A) for d in DISTRICTS) / 1e12
+dep_rows = []
+for r_ in (0.0, 0.165, 0.33):
+    kdep = np.r_[1.0 - r_, np.ones(NC - 1)]
+    cdep = lambda d, k=kdep: fixed_coef(d) * k
+    shares = [area0[d][0] * cdep(d)[0] / float(area0[d] @ cdep(d)) for d in DISTRICTS]
+    for rho in (0.8, 0.9):
+        mf = [min_fallow(d, rho, coef=cdep(d)) for d in DISTRICTS]
+        full = [min_fallow(d, rho, floor=1.0, coef=cdep(d)) for d in DISTRICTS]
+        xs, us, _ = solve_region(lambda d: 1000 * y_main[d] * KCAL_A, rho, "least", coef_of=cdep)
+        dsc = describe(xs, us)
+        dep_rows.append(
+            dict(
+                boro_return_share=r_,
+                boro_coefficient_mm=NIR_A["Boro Rice"] * (1 - r_),
+                budget_ratio=rho,
+                boro_share_of_demand_median=float(np.median(shares)),
+                districts_full_boro_infeasible=int(sum(u is None for u in full)),
+                min_fallow_pct=100 * sum(mf) / A_TOTAL,
+                min_fallow_thousand_ha=sum(mf) / 1e3,
+                least_fallow_food_energy_pct_of_baseline=100 * dsc["food_energy_trillion_kcal"] / E0_REGION,
+            )
+        )
+
+
+def regional_pool(rho, floor=0.8):
+    """One budget for the whole region: water may move between districts. Smallest total fallow, then the
+    largest food energy among least-fallow plans. Returns (fallow ha, food energy trillion kcal)."""
+    nv = NC + 1
+    n = nv * len(DISTRICTS)
+    w_row, a_eq, b_eq, bnds, e_cost = np.zeros(n), [], [], [], np.zeros(n)
+    w0 = 0.0
+    for i, d in enumerate(DISTRICTS):
+        a, land = pool(d)
+        cap = CAPS[CAP0][d]
+        w_row[i * nv : i * nv + NC] = 10 * fixed_coef(d)
+        w0 += float(a @ (10 * fixed_coef(d)))
+        row = np.zeros(n)
+        row[i * nv : (i + 1) * nv] = 1.0
+        a_eq.append(row)
+        b_eq.append(land)
+        bnds += [(floor * a[0], cap[0])] + [(0, cap[k]) for k in range(1, NC)] + [(0, None)]
+        e_cost[i * nv : i * nv + NC] = -1000 * y_main[d] * KCAL_A
+    u_pick = np.zeros(n)
+    u_pick[NC::nv] = 1.0
+    s1 = linprog(u_pick, A_ub=[w_row], b_ub=[rho * w0], A_eq=np.array(a_eq), b_eq=b_eq, bounds=bnds, method="highs")
+    assert s1.status == 0
+    u_star = float(s1.fun)
+    s2 = linprog(e_cost, A_ub=[w_row, u_pick], b_ub=[rho * w0, u_star * (1 + 1e-9) + 1e-6], A_eq=np.array(a_eq),
+                 b_eq=b_eq, bounds=bnds, method="highs")
+    assert s2.status == 0
+    return u_star, -float(s2.fun) / 1e12
+
+
+for rho in (0.8, 0.9):
+    u_r, e_r = regional_pool(rho)
+    dist_total = sum(min_fallow(d, rho) for d in DISTRICTS)
+    assert u_r <= dist_total + 1e-6 * A_TOTAL  # pooling can only help
+    dep_rows.append(
+        dict(
+            boro_return_share=np.nan,
+            boro_coefficient_mm=NIR_A["Boro Rice"],
+            budget_ratio=rho,
+            boro_share_of_demand_median=np.nan,
+            districts_full_boro_infeasible=np.nan,
+            min_fallow_pct=100 * u_r / A_TOTAL,
+            min_fallow_thousand_ha=u_r / 1e3,
+            least_fallow_food_energy_pct_of_baseline=100 * e_r / E0_REGION,
+        )
+    )
+for r_ in dep_rows:
+    r_["budget"] = "one regional budget" if np.isnan(r_["boro_return_share"]) else "district budgets"
+dep_table = pd.DataFrame(dep_rows)
+dep_table = dep_table[["budget"] + [c for c in dep_table.columns if c != "budget"]]
+_m0 = dep_table[(dep_table.budget == "district budgets") & (dep_table.boro_return_share == 0)].set_index("budget_ratio")
+for rho in (0.8, 0.9):  # r = 0 is the main model
+    ref = min_fallow_table[(min_fallow_table.scope == "four_crops") & (min_fallow_table.caps == CAP0)
+                           & (min_fallow_table.boro_floor == 0.8) & np.isclose(min_fallow_table.budget_ratio, rho)
+                           & (min_fallow_table.district == "REGION")].min_fallow_pct.iloc[0]
+    assert abs(_m0.loc[rho, "min_fallow_pct"] - ref) < 1e-9, rho
+dep_table.to_csv(O / "ext_35_depletion_budget.csv", index=False)
+print(dep_table.round(3).to_string())
 
 
 # ---------------------------------------------------------------------------
