@@ -81,4 +81,4 @@ Code: MIT (`LICENSE`). Data files created for this work and all outputs: CC BY 4
 
 ## Citation
 
-See `CITATION.cff`. A DOI will be added when the archived release is created.
+See `CITATION.cff`. The archived release is on Zenodo: https://doi.org/10.5281/zenodo.24920866
