@@ -9,7 +9,7 @@ Main text
   Fig. 2  framework: stages of the analysis, with small charts drawn from the pipeline's own outputs
   Fig. 3  feasibility: Boro share of water demand against the budget ratio, smallest Boro cut
   Fig. 4  plans: land use incl. fallow, response to the budget, energy-net-return frontier
-  Fig. 5  budget needed under Gamma-robust water requirements
+  Fig. 5  forecast skill and the error that changes the plan; budget needed under Gamma-robust NIR
   Fig. 6  AWD adoption and the fallow; model value of water against irrigation charges
   Fig. 7  six-crop variant: fallow and land use as lentil and mustard expand
   Fig. 8  one-factor-at-a-time sensitivities at budget 0.80
@@ -318,7 +318,7 @@ def fig1():
         [], [], color=MUTED, lw=0.8, ls=(0, (3, 2)), marker="o", ms=2.2, label="Same NASA POWER climate series"
     )
     axb.legend(loc="upper left", bbox_to_anchor=(-0.02, 1.0), fontsize=6.3, handlelength=2.6)
-    panel(axb, "a", "Study districts and Boro dependence")
+    panel(axb, "a", f"Boro takes {100 * share.min():.0f}–{100 * share.max():.0f}% of the irrigation demand of every district")
     spec = [
         ("b", t3m.RAWSI, ORANGES, 0.15, 0.85, "RAWSI scarcity index", "relative score (0–1)", "{:.2f}"),
         (
@@ -732,17 +732,82 @@ def fig4():
 
 
 def fig5():
-    """Fig. 5 - Gamma."""
+    """Fig. 5 - yield uncertainty against water-requirement uncertainty: (a) forecast skill, (b) the yield error
+    that would change the plan against the actual error, (c, d) budget needed under Gamma-robust NIR."""
     t6 = pd.read_csv(T / "Fig5_robust_budgets.csv")
     assert len(t6) == 9
     nom = t6[t6.uncertainty_set == "nominal"].iloc[0]
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(W, 3.35),
-        sharey=True,
-        gridspec_kw=dict(wspace=0.1, left=0.075, right=0.94, bottom=0.215, top=0.83),
-    )
+    fig = plt.figure(figsize=(W, 5.95))
+    CROPS4 = ["Boro Rice", "Wheat", "Potato", "Maize"]
+    CROPLAB = {"Boro Rice": "Boro", "Wheat": "Wheat", "Potato": "Potato", "Maize": "Maize"}
+    # (a) skill of each forecast against climatology (Table 2)
+    t2 = pd.read_csv(T / "Table2_forecast_accuracy.csv")
+    gt = fig.add_gridspec(1, 2, width_ratios=[1, 1.25], wspace=0.32, left=0.075, right=0.975, bottom=0.635, top=0.894)
+    ax = fig.add_subplot(gt[0])
+    FSTY = [("Elastic Net", MODEL_COL["Elastic Net"], "o", -0.18), ("Persistence", MODEL_COL["Persistence"], "D", 0.0),
+            ("District trend", MUTED, "^", 0.18)]
+    for m, colr, mk, dx in FSTY:
+        v = [float(t2[(t2.crop == c) & (t2.model == m)].skill_vs_climatology.iloc[0]) for c in CROPS4]
+        xs = np.arange(4) + dx
+        ax.vlines(xs, 0, v, color=colr, lw=1.0, alpha=0.6)
+        ax.plot(xs, v, mk, ms=5, color=colr, mec="white", mew=0.5, label=m, ls="none")
+    ax.axhline(0, color=MUTED, lw=0.7)
+    ax.set_xticks(range(4))
+    ax.set_xticklabels([CROPLAB[c] for c in CROPS4])
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_ylim(0, 0.6)
+    ax.set_ylabel("Skill against climatology")
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper left", fontsize=MIN_PT, handlelength=1.0, borderaxespad=0.2, labelspacing=0.3)
+    panel(ax, "a", "Forecasts differ in skill (48 forecasts per crop)")
+    # (b) yield error that changes the plan against the actual error (Table S11; free fallow, food energy, 0.80)
+    be = pd.read_csv(T / "TableS11_break_even.csv")
+    be = be[np.isclose(be.budget_ratio, 0.8) & (be.plan == "free") & (be.objective == "food_energy")].set_index("crop")
+    ax = fig.add_subplot(gt[1])
+    LIM = 100
+    for i, c in enumerate(CROPS4):
+        y = 3 - i
+        lo, hi = be.loc[c, "median_break_even_under"], be.loc[c, "median_break_even_over"]
+        lo_v = -100 * lo if pd.notna(lo) else -LIM
+        hi_v = 100 * hi if pd.notna(hi) else LIM
+        ax.barh(y, hi_v - lo_v, left=lo_v, height=0.62, color=LIGHT, zorder=1)
+        for xv, known, side in ((lo_v, pd.notna(lo), "right"), (hi_v, pd.notna(hi), "left")):
+            if known:
+                ax.text(xv + (-2 if side == "right" else 2), y, f"{abs(xv):.0f}%", ha=side, va="center",
+                        fontsize=MIN_PT, color=INK)
+            else:
+                ax.text(xv - 2 if side == "left" else xv + 2, y, "no change", ha="right" if side == "left" else "left",
+                        va="center", fontsize=MIN_PT, color=MUTED, style="italic")
+        for s_, colr, dy, lw in (("EN_cutoff2", MODEL_COL["Elastic Net"], 0.11, 3.2),
+                                 ("Persistence_cutoff2", MODEL_COL["Persistence"], -0.11, 3.2)):
+            e = 100 * be.loc[c, f"median_abs_error_{s_}"]
+            ax.plot([-e, e], [y + dy, y + dy], color=colr, lw=lw, solid_capstyle="butt", zorder=3)
+    ax.axvline(0, color=MUTED, lw=0.7, zorder=2)
+    ax.set_yticks(range(4))
+    ax.set_yticklabels([CROPLAB[c] for c in CROPS4][::-1])
+    ax.set_xlim(-LIM - 6, LIM + 6)
+    ax.set_ylim(-0.6, 3.6)
+    ax.set_xticks([-100, -50, 0, 50, 100])
+    ax.set_xticklabels(["−100%", "−50%", "0", "+50%", "+100%"])
+    ax.set_xlabel("Error in one crop's yield (forecast too low ← → too high)")
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Patch(color=LIGHT, label="errors that leave the plan unchanged"),
+                       Line2D([], [], color=MODEL_COL["Elastic Net"], lw=3.2, label="Elastic Net |error|"),
+                       Line2D([], [], color=MODEL_COL["Persistence"], lw=3.2, label="persistence |error| (medians)")],
+              loc="upper center", bbox_to_anchor=(0.45, -0.25), ncol=3, fontsize=MIN_PT, handlelength=1.4,
+              columnspacing=1.0, borderaxespad=0)
+    for s_ in ("left", "right", "top"):
+        ax.spines[s_].set_visible(s_ == "left")
+    panel(ax, "b", "Actual errors are far smaller than those that change the plan")
+    fig.text(0.075, 0.984, "Yield uncertainty: better forecasts barely change the plan", ha="left", va="top",
+             fontsize=8, fontweight="bold")
+    gb = fig.add_gridspec(1, 2, wspace=0.1, left=0.075, right=0.94, bottom=0.106, top=0.418)
+    a0 = fig.add_subplot(gb[0])
+    a1 = fig.add_subplot(gb[1], sharey=a0)
+    a1.tick_params(labelleft=False)
+    axes = [a0, a1]
     SETSTY = [
         ("temporal_cv", "Temporal set\n(year-to-year CV)", "#d9622b", "o", -0.09),
         ("spatial_upper", "Spatial set\n(range across districts)", BLUES[6], "s", 0.09),
@@ -778,7 +843,7 @@ def fig5():
         ax.set_xlabel("Crops whose NIR may take its high value")
         ax.yaxis.grid(True)
         ax.set_axisbelow(True)
-        panel(ax, "ab"[tg == 90], f"Holding {tg}% of the food energy of the baseline areas")
+        panel(ax, "cd"[tg == 90], f"Holding {tg}% of the food energy of the baseline areas")
         if tg == 90:
             sec = ax.secondary_yaxis("right", functions=(lambda r: 100 * (1 - r), lambda c: 1 - c / 100))
             sec.set_yticks([0, 5, 10, 15, 20])
@@ -803,9 +868,9 @@ def fig5():
     keep = [i for i, l in enumerate(lb) if l in ("median case", "worst case (stem)")]
     fig.legend([hd[i] for i in keep], [lb[i] for i in keep], loc="lower center", bbox_to_anchor=(0.53, 0.0),
                ncol=2, fontsize=MIN_PT, handlelength=1.2, columnspacing=2.0)  # marker key only
-    fig.suptitle("Uncertain crop water needs shrink the safe cut: 7–10% with the spatial set, "
-                 "13–16% with the temporal set (worst cases, Γ = 1–4)", x=0.075, ha="left", fontsize=8,
-                 fontweight="bold", y=0.985)
+    fig.text(0.075, 0.497, "Water-requirement uncertainty shrinks the safe cut: 7–10% with the spatial set, "
+             "13–16% with the temporal set (worst cases, Γ = 1–4)", ha="left", va="top", fontsize=8,
+             fontweight="bold")
     save(fig, "Fig5_robust_budgets")
 
 

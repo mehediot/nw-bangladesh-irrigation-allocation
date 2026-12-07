@@ -34,7 +34,7 @@ python checks/independent_check.py .
 | 4 | `scripts/04_forecasts.py` | Decision-time yield forecasts with information up to two years before the season (Elastic Net, persistence, climatology, district trend) and the exact contribution of each predictor to every Elastic Net forecast | `forecasts/` |
 | 5 | `scripts/05_decision_value.py` | Decision-time planning for 48 district-years: decision value of the forecasts, break-even forecast errors, Γ-robust water constraint | `decision/` |
 | 6 | `scripts/06_allocation_scenarios.py` | District allocation model and its scenarios: feasibility, smallest fallow, two objectives, dual values, prices, AWD, six-crop variant, value of water, sensitivity, Boro floor crossed with crop limits, land accounting, simple rules; robustness checks of stages 2–3 | `extensions/` |
-| 7 | `scripts/07_tables.py` | Tables of the paper, named by their number (`Table2_…` to `Table4_…`, `Fig5_robust_budgets` with the values of Fig. 5, `TableS2_…` to `TableS21_…`) | `tables/` |
+| 7 | `scripts/07_tables.py` | Tables of the paper, named by their number (`Table2_…`, `Table3_…`, `Table4_…` of earlier drafts, `Fig5_robust_budgets` with the values of Fig. 5c–d, `TableS2_…` to `TableS21_…`) | `tables/` |
 | 8 | `scripts/08_figures.py` | Figures of the paper, named by their number (`Fig1_…` to `Fig8_…`, `FigS1_…` to `FigS6_…`), as PNG and TIFF (600 dpi) and PDF | `figures/` |
 
 Stages 7 and 8 take `--only` to build selected exhibits, e.g. `python scripts/08_figures.py --input-dir inputs --generated-dir generated --output-dir generated/figures --only Fig3 FigS4`.

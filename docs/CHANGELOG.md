@@ -1,5 +1,11 @@
 # Change log
 
+## 1.1.4 (December 2026)
+
+- Fig. 5 gains two panels on yield uncertainty: (a) skill of each decision-time forecast against climatology (from Table 2) and (b) the yield error that would change the plan against the forecasts' actual errors (from Table S11). The former panels (a, b) become (c, d). Same data; no output table changes.
+- Fig. 1 (a): the title states the Boro share of demand (53–93% of every district's).
+- Table 4 of the paper (mean regret by forecast) is now reported in the text and in Table S10; `Table4_decision_value.csv` keeps its name.
+
 ## 1.1.3 (December 2026)
 
 - New output `extensions/ext_34_district_fallow_map.csv` (stage 6): the smallest fallow share of each district at budgets 0.90 and 0.80, and at 0.80 with AWD on half the Boro area at a 20% saving. It is drawn from the same model calls as `ext_04` and `ext_26` and checked against them inside the script.

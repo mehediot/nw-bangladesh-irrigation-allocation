@@ -9,9 +9,10 @@ Tables and figures are named by their number in the paper. After a run, tables a
 | Table 1 | Coefficients and their sources: `inputs/crop_economics_scenarios.csv`; NIR values and their CVs in `scripts/05_decision_value.py` and `scripts/06_allocation_scenarios.py` (Mainuddin et al. 2014, Tables 4.1 and 4.2) | — |
 | Table 2 | `Table2_forecast_accuracy.csv` | `forecasts/` |
 | Table 3 | `Table3_plans.csv` | `extensions/ext_12` |
-| Table 4 | `Table4_decision_value.csv` | `decision/decision_value_tests.csv` |
+| Table 4 of earlier drafts (now text and Table S10) | `Table4_decision_value.csv` | `decision/decision_value_tests.csv` |
 | Fig. 3 (c–e, values) | `extensions/ext_34_district_fallow_map.csv` | stage 6 |
-| Fig. 5 (values) | `Fig5_robust_budgets.csv` | `decision/robust_thresholds.csv` |
+| Fig. 5 (a, b values) | `Table2_forecast_accuracy.csv`, `TableS11_break_even.csv` | stages 4 and 5 |
+| Fig. 5 (c, d values) | `Fig5_robust_budgets.csv` | `decision/robust_thresholds.csv` |
 | Figs. 1–8 | `Fig1_study_area` … `Fig8_sensitivity` | see `scripts/08_figures.py` |
 
 ## Supporting Information
