@@ -936,7 +936,7 @@ def fig6():
     top = len(wv)
     for yb, lo, hi, colr, tcol, lab in (
         (top + 1.45, bl, bh, "#9ec5f4", BLUES[5], f"hourly pumping charge, Tk {bl:.2f}–{bh:.2f}"),
-        (top + 0.45, cl, ch, "#d9d8d3", MUTED, f"surveyed cost (at most), Tk {cl:.2f}–{ch:.2f}"),
+        (top + 0.45, cl, ch, "#d9d8d3", MUTED, f"surveyed cost, Tk {cl:.2f}–{ch:.2f}"),
     ):
         ax2.barh(yb, hi - lo, left=lo, height=0.6, color=colr, lw=0, zorder=2)
         ax2.text(hi * 1.12, yb, lab, ha="left", va="center", fontsize=MIN_PT, color=tcol)
@@ -991,16 +991,20 @@ def fig7():
             mew=1.1,
             label=lab,
         )
-        for xi, v in zip(xk, g.min_fallow_thousand_ha):
-            ax.text(xi, v + 16, f"{v:.0f}", ha="center", va="bottom", fontsize=6.1, color=INK)
     four = lw8.four_crop_model_min_fallow_thousand_ha.iloc[0]
+    for name in ("none", "awd_half_boro_20pct_saving"):
+        g = lw8[lw8.awd == name].sort_values("low_water_crop_limit_x_baseline")
+        for xi, v in zip(xk, g.min_fallow_thousand_ha):
+            below = v + 16 + 30 > four - 5 and v < four  # a label above would touch the dashed line
+            ax.text(xi - (0.1 if below else 0), v - 6 if below else v + 16, f"{v:.0f}",
+                    ha="right" if below else "center", va="top" if below else "bottom", fontsize=6.1, color=INK)
     ax.axhline(four, color=MUTED, lw=0.7, ls=(0, (4, 2)))
     ax.text(
         len(KS) - 0.55,
-        four - 10,
+        four + 10,
         f"four-crop model: {four:.0f}",
         ha="right",
-        va="top",
+        va="bottom",
         fontsize=6.2,
         color=MUTED,
     )
@@ -1012,7 +1016,7 @@ def fig7():
     ax.set_ylabel("Smallest fallow (thousand ha)")
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.legend(loc="upper right", fontsize=6.3, handlelength=1.8)
+    ax.legend(loc="upper right", fontsize=6.3, handlelength=1.8, bbox_to_anchor=(1.0, 1.0))
     panel(ax, "a", "Fallow falls only far beyond 2015–2025 areas")
     # (b) where the land goes: one line per land use, same x as (a), labelled at the line end
     g = lw8[lw8.awd == "none"].sort_values("low_water_crop_limit_x_baseline")
@@ -1028,14 +1032,13 @@ def fig7():
     for vals, lab, colr, mk in LINES:
         vals = np.asarray(vals, dtype=float)
         ax2.plot(xk, vals, color=colr, lw=1.6, marker=mk, ms=4.0, mfc="white", mew=1.1, zorder=3)
-        for xi in (0, len(xk) - 1):
-            ax2.text(xi, vals[xi] + 22, f"{vals[xi]:.0f}", ha="center", va="bottom", fontsize=6.1, color=INK,
-                     path_effects=[withStroke(linewidth=1.6, foreground="white")], zorder=4)
-        ax2.text(len(xk) - 1 + 0.18, vals[-1], lab, ha="left", va="center", fontsize=6.4, color=colr,
-                 fontweight="bold", linespacing=0.95)
+        ax2.text(0, vals[0] + 22, f"{vals[0]:.0f}", ha="center", va="bottom", fontsize=6.1, color=INK,
+                 path_effects=[withStroke(linewidth=1.6, foreground="white")], zorder=4)
+        ax2.text(len(xk) - 1 + 0.18, vals[-1], f"{lab} {vals[-1]:.0f}", ha="left", va="center", fontsize=6.4,
+                 color=colr, fontweight="bold", linespacing=0.95)
     ax2.set_xticks(xk)
     ax2.set_xticklabels(KLAB, fontsize=6.4)
-    ax2.set_xlim(-0.45, len(KS) - 0.5 + 0.95)
+    ax2.set_xlim(-0.45, len(KS) - 0.5 + 1.25)
     ax2.set_ylim(0, 850)
     ax2.spines["bottom"].set_bounds(-0.45, len(KS) - 0.5)
     ax2.set_xlabel("Largest lentil and mustard area allowed in a district")
@@ -1586,7 +1589,7 @@ def figs5():
             if xi != 1:
                 ax2.text(
                     xi + (0.1 if xi == 0 else -0.1),
-                    vi + (4 if k == 2 else -5 if k == 0 else 3),
+                    vi + ((8 if k == 2 else -7 if xi == 0 else 7) if k else (-5 if xi == 0 else 7)),
                     fmt_minus(vi, 0),
                     ha="left" if xi == 0 else "right",
                     va="center",
