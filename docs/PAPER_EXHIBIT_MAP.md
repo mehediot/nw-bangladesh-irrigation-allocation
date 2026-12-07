@@ -20,7 +20,7 @@ Tables and figures are named by their number in the paper. After a run, tables a
 | Paper | File |
 |---|---|
 | Table S1 | Sources in `inputs/crop_economics_scenarios.csv` and `inputs/irrigation_charge_references.csv` |
-| Tables S2–S21 | `TableS2_decision_time_tuning.csv` … `TableS21_depletion_budget.csv` (Table S6 has two files, `TableS6a_feasibility_grid.csv` and `TableS6b_minimum_fallow.csv`; in them "Fixed NIR" means the published NIR and "PM climate deficit" the FAO-56 requirement) |
+| Tables S2–S22 | `TableS2_decision_time_tuning.csv` … `TableS22_awd_depletion.csv` (Table S6 has two files, `TableS6a_feasibility_grid.csv` and `TableS6b_minimum_fallow.csv`; in them "Fixed NIR" means the published NIR and "PM climate deficit" the FAO-56 requirement) |
 | Figs. S1–S6 | `FigS1_crop_data` … `FigS6_decision_value_dual_values` |
 
 `extra_three_vs_four_crops.csv` (the model with three crops beside the model with four) is produced but not used in the paper.

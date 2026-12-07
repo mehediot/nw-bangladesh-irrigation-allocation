@@ -5,6 +5,8 @@
 - Fig. 5 gains two panels on yield uncertainty: (a) skill of each decision-time forecast against climatology (from Table 2) and (b) the yield error that would change the plan against the forecasts' actual errors (from Table S11). The former panels (a, b) become (c, d). Same data; no output table changes.
 - Fig. 1 (a): the title states the Boro share of demand (53–93% of every district's).
 - Table 4 of the paper (mean regret by forecast) is now reported in the text and in Table S10; `Table4_decision_value.csv` keeps its name.
+- Irrigation charge: `inputs/irrigation_charge_references.csv` now takes the deep tube well charge from the official BMDA schedule effective 1 February 2018 (Tk 85 per hour for 14 L/s to Tk 125 per hour for 29-56 L/s, i.e. Tk 1.69 to 0.62 per m3; Zaman 2019, 3rd World Irrigation Forum). The earlier press figure (Tk 100-115 per hour, Tk 0.57-0.98 per m3) is kept as a second row. `ext_27` and Table S14 change accordingly; Fig. 6b shows the new band.
+- New output `extensions/ext_36_awd_depletion.csv` (stage 6) and Table S22 (stage 7): AWD at budget 0.80 with the budget counted as net depletion (return share 0.33), by the share of the saving that would have returned to the aquifer (0, 0.33, 0.67, 1). The run now ends with 96 exact CSV matches.
 
 ## 1.1.3 (December 2026)
 

@@ -4,7 +4,7 @@
   "inputs/crop_economics_scenarios.csv": "b6905e1cd749ffcb88880beed1fe774ce7c217ccdba79146a7c2de7d5968df39",
   "inputs/gw_depletion_badc_mis1819.csv": "af29ea92162abb32755a706701329feeff55aa168370b62b434e377ede1d7d6e",
   "inputs/hodgson_2021_groundwater_trends.csv": "8cb42b6d8e5fbddffbf15f83548259de79c1e0868cd246128ce54f72e4fabafd",
-  "inputs/irrigation_charge_references.csv": "24f4a1c1d132a7b8a1f126a3bcdfe36385b76c69b1a6243ac588ae446ca44bbf",
+  "inputs/irrigation_charge_references.csv": "59578663c405ccfa2f60fcbc1389bca9ab9ea7aefcd31276c8e7863d714cbf42",
   "inputs/lentil_mustard_16districts_2015_2025.csv": "2594915124047e24fb32f85e0f554ab4441b7e8e5bbeb7248f68950f05a9183d",
   "inputs/maize_rabi_16districts_2015_2025.csv": "aa05e9b1fcbcee755bd219a4cc05582bb59b096108284e04ccbb41b06338e02f",
   "inputs/nasa_pm_seasonal_cache_16districts_3crops_2015_2025.csv": "4ff8efe5c4b60f90355fdcdbbdbbfe2de7c867e8c85112e630bbe99b98592469",
@@ -45,8 +45,8 @@
   "scripts/03_hindcast_models.py": "243c77a79add4e602e83e4916eb4d1ea7f1d14f24df179e0e4a7ca190dd78994",
   "scripts/04_forecasts.py": "e76fed68bb063f8a08ac690eceb5195cace9c1f3a22bd01700db0711692ed9fa",
   "scripts/05_decision_value.py": "5d1d508c6892f710fe5e6dfb6002e9f086284a41e6da7fe8b2cae45a4ec9690e",
-  "scripts/06_allocation_scenarios.py": "5748bb5da3a595a31c0437a6ec0d065139fa8803032c4e44dc3f34d23d8da444",
-  "scripts/07_tables.py": "9f71c1e16615f1693619a9e6935babd0ed74469ed110e41fb68ef6c1c7ef0218",
-  "scripts/08_figures.py": "86275563ec0e58ec30416700531405e364be54eff7a92f770facb2343e1b664e",
+  "scripts/06_allocation_scenarios.py": "edf7ac8816956d16dbfd607ee65e23659e90c4f6d0424652265d03d4fbfe076b",
+  "scripts/07_tables.py": "8cad78ed53d2b2dbfc5c6b8d3d2af9162d88f3a3aa5c347feef6a4b7fd7f7bea",
+  "scripts/08_figures.py": "54a6a0b61d9cef250b089016c08ec027017ad423311b16543a490d687ac05251",
   "scripts/run_all.py": "aa83f666f1b5e12f81bef2cff89fbd508bc41ba885b3962917441778e5e7c448"
 }

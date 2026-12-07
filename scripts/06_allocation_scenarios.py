@@ -46,6 +46,7 @@ Outputs (generated/extensions/):
   ext_33_rule_baselines.csv               two simple allocation rules against the optimised plans
   ext_34_district_fallow_map.csv          smallest fallow share by district at 10% and 20% cuts, and with AWD (Fig. 3 maps)
   ext_35_depletion_budget.csv             budget as net depletion (Boro coefficient lowered by return flow); one regional budget
+  ext_36_awd_depletion.csv                AWD under a net-depletion budget, by the share of the saving that would have returned
 """
 import argparse
 from pathlib import Path
@@ -1204,6 +1205,41 @@ for rho in (0.8, 0.9):  # r = 0 is the main model
                            & (min_fallow_table.district == "REGION")].min_fallow_pct.iloc[0]
     assert abs(_m0.loc[rho, "min_fallow_pct"] - ref) < 1e-9, rho
 dep_table.to_csv(O / "ext_35_depletion_budget.csv", index=False)
+
+# ext_36: AWD under a net-depletion budget. AWD saves water mainly by cutting percolation, part of which
+# would have returned to the aquifer (Mojid and Mainuddin 2021; Tulip et al. 2022). The budget and the
+# conventional Boro coefficient count net depletion (return share 0.33, as in ext_35); on the AWD area the
+# Boro coefficient falls by the saving s times the requirement times (1 - q), q being the share of the
+# saving that would have returned. q = 0 counts the whole saving; q = 1 counts none of it.
+R_RET = 0.33
+awd_dep_rows = []
+for q_ in (0.0, 0.33, 0.67, 1.0):
+    for s_, phi in ((0.20, 0.5), (0.20, 1.0)):
+        kb = np.r_[1.0 - R_RET, np.ones(NC - 1)]
+        ka = np.r_[1.0 - R_RET - phi * s_ * (1.0 - q_), np.ones(NC - 1)]
+        cb = lambda d, k=kb: fixed_coef(d) * k
+        ca = lambda d, k=ka: fixed_coef(d) * k
+        mf = [min_fallow(d, 0.8, coef=ca(d), bcoef=cb(d)) for d in DISTRICTS]
+        xs, us, _ = solve_region(lambda d: 1000 * y_main[d] * KCAL_A, 0.8, "least", coef_of=ca, bcoef_of=cb)
+        awd_dep_rows.append(
+            dict(
+                budget_ratio=0.8,
+                boro_return_share=R_RET,
+                awd_saving=s_,
+                awd_adoption_share=phi,
+                share_of_saving_that_would_have_returned=q_,
+                min_fallow_pct=100 * sum(mf) / A_TOTAL,
+                min_fallow_thousand_ha=sum(mf) / 1e3,
+                least_fallow_food_energy_pct_of_baseline=100 * describe(xs, us)["food_energy_trillion_kcal"] / E0_REGION,
+            )
+        )
+awd_dep = pd.DataFrame(awd_dep_rows)
+_none = awd_dep[np.isclose(awd_dep.share_of_saving_that_would_have_returned, 1.0)].min_fallow_pct
+_ref = dep_table[(dep_table.budget == "district budgets") & np.isclose(dep_table.boro_return_share, 0.33)
+                 & np.isclose(dep_table.budget_ratio, 0.8)].min_fallow_pct.iloc[0]
+assert np.allclose(_none, _ref, atol=1e-9)  # q = 1: AWD saves no depletion, so the fallow is that without AWD
+awd_dep.to_csv(O / "ext_36_awd_depletion.csv", index=False)
+print(awd_dep.round(3).to_string())
 print(dep_table.round(3).to_string())
 
 
@@ -1250,7 +1286,7 @@ for (rho, plan), g in shadow[shadow.objective == "gross_margin"].groupby(["budge
         row[f"median_value_over_{k}_high"] = v.median() / hi
     wv_rows.append(row)
 water_value = pd.DataFrame(wv_rows)
-assert abs(per_m3["bmda_dtw_hourly_charge"][0] - 115 / 201.6) < 1e-9
+assert abs(per_m3["bmda_dtw_hourly_charge"][0] - 125 / 201.6) < 1e-9 and abs(per_m3["bmda_dtw_hourly_charge"][1] - 85 / 50.4) < 1e-9
 water_value.to_csv(O / "ext_27_water_value_vs_charges.csv", index=False)
 
 # ---------------------------------------------------------------------------

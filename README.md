@@ -18,7 +18,7 @@ python scripts/run_all.py          # about 7 minutes
 python checks/independent_check.py .
 ```
 
-`run_all.py` checks every input file and script against `SOURCE_INPUT_MANIFEST.json`, runs the eight stages below into a new `generated/` folder, and ends with `SUCCESS 94 exact CSV matches` when every output table is byte-identical to its copy in `reference/`. Reference files are used only for this comparison, never as inputs.
+`run_all.py` checks every input file and script against `SOURCE_INPUT_MANIFEST.json`, runs the eight stages below into a new `generated/` folder, and ends with `SUCCESS 96 exact CSV matches` when every output table is byte-identical to its copy in `reference/`. Reference files are used only for this comparison, never as inputs.
 
 `checks/independent_check.py` recomputes the main results by different routes (other formulations of the linear programs, statsmodels instead of the pipeline's own regression code, a separate FAO-56 implementation tested on FAO-56 Example 18, finite differences instead of dual values) and ends with `ALL PASS` (44 checks). It tests the algebra and the code, not the modelling choices.
 
@@ -34,7 +34,7 @@ python checks/independent_check.py .
 | 4 | `scripts/04_forecasts.py` | Decision-time yield forecasts with information up to two years before the season (Elastic Net, persistence, climatology, district trend) and the exact contribution of each predictor to every Elastic Net forecast | `forecasts/` |
 | 5 | `scripts/05_decision_value.py` | Decision-time planning for 48 district-years: decision value of the forecasts, break-even forecast errors, Γ-robust water constraint | `decision/` |
 | 6 | `scripts/06_allocation_scenarios.py` | District allocation model and its scenarios: feasibility, smallest fallow, two objectives, dual values, prices, AWD, six-crop variant, value of water, sensitivity, Boro floor crossed with crop limits, land accounting, simple rules; robustness checks of stages 2–3 | `extensions/` |
-| 7 | `scripts/07_tables.py` | Tables of the paper, named by their number (`Table2_…`, `Table3_…`, `Table4_…` of earlier drafts, `Fig5_robust_budgets` with the values of Fig. 5c–d, `TableS2_…` to `TableS21_…`) | `tables/` |
+| 7 | `scripts/07_tables.py` | Tables of the paper, named by their number (`Table2_…`, `Table3_…`, `Table4_…` of earlier drafts, `Fig5_robust_budgets` with the values of Fig. 5c–d, `TableS2_…` to `TableS22_…`) | `tables/` |
 | 8 | `scripts/08_figures.py` | Figures of the paper, named by their number (`Fig1_…` to `Fig8_…`, `FigS1_…` to `FigS6_…`), as PNG and TIFF (600 dpi) and PDF | `figures/` |
 
 Stages 7 and 8 take `--only` to build selected exhibits, e.g. `python scripts/08_figures.py --input-dir inputs --generated-dir generated --output-dir generated/figures --only Fig3 FigS4`.

@@ -930,25 +930,22 @@ def fig6():
     ax.legend(title="Water saved by AWD", title_fontsize=6.5, loc="upper right", handlelength=1.8, fontsize=MIN_PT)
     panel(ax, "a", "AWD shrinks the fallow at budget 0.80")
     y = np.arange(len(wv))
-    bands = [
-        ("bmda_dtw_hourly_charge", "#cde2fb"),
-        ("boro_irrigation_cost_per_ha_2016_17", "#ececea"),
-    ]
-    for key, colr in bands[::-1]:
-        lo, hi = chg[f"{key}_Tk_per_m3_low"], chg[f"{key}_Tk_per_m3_high"]
-        ax2.axvspan(lo, hi, color=colr, lw=0, zorder=0)
+    # what farmers pay: two range bars above the district rows (the ranges overlap, so they get a row each)
     bl, bh = chg["bmda_dtw_hourly_charge_Tk_per_m3_low"], chg["bmda_dtw_hourly_charge_Tk_per_m3_high"]
     cl, ch = chg["boro_irrigation_cost_per_ha_2016_17_Tk_per_m3_low"], chg["boro_irrigation_cost_per_ha_2016_17_Tk_per_m3_high"]
-    ax2.text(np.sqrt(bl * bh), len(wv) - 0.2, f"pumping\ncharge\nTk {bl:.2f}–\n{bh:.2f}", ha="center", va="top",
-             fontsize=MIN_PT, color=BLUES[5])
-    ax2.text(np.sqrt(1.15 * ch), len(wv) - 0.2, f"surveyed\nirrigation\ncost, at most\nTk {cl:.2f}–{ch:.2f}",
-             ha="center", va="top", fontsize=MIN_PT, color=MUTED)
-    ax2.hlines(y, ch, wv.water_value_per_1000_m3, color=LIGHT, lw=0.8, zorder=1)  # from the top of the surveyed cost; keeps the band labels clear
+    top = len(wv)
+    for yb, lo, hi, colr, tcol, lab in (
+        (top + 1.45, bl, bh, "#9ec5f4", BLUES[5], f"hourly pumping charge, Tk {bl:.2f}–{bh:.2f}"),
+        (top + 0.45, cl, ch, "#d9d8d3", MUTED, f"surveyed cost (at most), Tk {cl:.2f}–{ch:.2f}"),
+    ):
+        ax2.barh(yb, hi - lo, left=lo, height=0.6, color=colr, lw=0, zorder=2)
+        ax2.text(hi * 1.12, yb, lab, ha="left", va="center", fontsize=MIN_PT, color=tcol)
+    ax2.hlines(y, 0.4, wv.water_value_per_1000_m3, color=LIGHT, lw=0.8, zorder=1)
     ax2.plot(wv.water_value_per_1000_m3, y, "o", ms=4.3, color=BLUES[5], mec="white", mew=0.5, zorder=3)
     for yy_, v in zip(y, wv.water_value_per_1000_m3):
         ax2.text(v * 1.12, yy_, f"{v:.0f}", va="center", ha="left", fontsize=MIN_PT, color=INK)
     med = chg.water_value_Tk_per_m3_median
-    ax2.axvline(med, color=BLUES[5], lw=0.7, ls=(0, (3, 2)), zorder=1)
+    ax2.axvline(med, ymax=(len(wv) - 0.3 + 1.5) / (len(wv) + 3.6), color=BLUES[5], lw=0.7, ls=(0, (3, 2)), zorder=1)
     ax2.text(med * 0.94, -0.95, f"median Tk {med:.1f}", ha="right", va="center", fontsize=MIN_PT, color=BLUES[5])
     ax2.set_xscale("log")
     ax2.set_xlim(0.4, 160)
@@ -956,7 +953,7 @@ def fig6():
     ax2.set_xticklabels(["0.5", "1", "2", "5", "10", "20", "50", "100"])
     ax2.set_yticks(y)
     ax2.set_yticklabels(wv.district, fontsize=MIN_PT)
-    ax2.set_ylim(-1.5, len(wv) - 0.2 + 2.6)
+    ax2.set_ylim(-1.5, len(wv) + 2.1)
     ax2.tick_params(axis="y", length=0)
     ax2.set_xlabel("Tk per m³ (log scale)")
     ax2.xaxis.grid(True, which="major")
