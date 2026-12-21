@@ -1,0 +1,20 @@
+PASS Table S21 row district budgets, r=0.0, rho=0.8
+PASS Table S21 row district budgets, r=0.0, rho=0.9
+PASS Table S21 row district budgets, r=0.165, rho=0.8
+PASS Table S21 row district budgets, r=0.165, rho=0.9
+PASS Table S21 row district budgets, r=0.33, rho=0.8
+PASS Table S21 row district budgets, r=0.33, rho=0.9
+PASS Table S21 row one regional budget, r=nan, rho=0.8
+PASS Table S21 row one regional budget, r=nan, rho=0.9
+PASS Table S22 adoption=0.5, q=0.0
+PASS Table S22 adoption=1.0, q=0.0
+PASS Table S22 adoption=0.5, q=0.33
+PASS Table S22 adoption=1.0, q=0.33
+PASS Table S22 adoption=0.5, q=0.67
+PASS Table S22 adoption=1.0, q=0.67
+PASS Table S22 adoption=0.5, q=1.0
+PASS Table S22 adoption=1.0, q=1.0
+PASS S21 r=0 baseline coefficient equals 676 mm
+PASS S22 q=1 gives no additional AWD depletion saving
+
+18/18 groundwater sensitivity checks passed.

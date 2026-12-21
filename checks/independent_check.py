@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent re-computation of the main results by different routes.
 
-  python checks/independent_check.py .      (after scripts/run_all.py; prints PASS/FAIL and ALL PASS)
+  python checks/independent_check.py .      (after bash rerun.sh; prints PASS/FAIL and ALL PASS)
 
 No code is shared with the pipeline scripts. The linear programs are written in other formulations
 (fractions of baseline areas, a land inequality, the Bertsimas-Sim dual form of the Gamma-robust
@@ -263,7 +263,7 @@ check("FAO-56 NIR = max(0, ETc - Peff) + percolation", gn < 1e-9, f"max gap {gn:
 # 6 main-text tables: forecast skill with sklearn; allocation LPs re-solved by a different formulation
 import os
 
-assert os.path.exists(R + "/generated/tables/Table3_plans.csv"), "run scripts/run_all.py first"
+assert os.path.exists(R + "/generated/tables/Table3_plans.csv"), "run bash rerun.sh first"
 if True:
     from sklearn.metrics import r2_score, mean_absolute_error
     from scipy.optimize import linprog

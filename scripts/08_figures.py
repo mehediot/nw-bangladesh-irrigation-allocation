@@ -639,7 +639,7 @@ def fig4():
     ax.tick_params(axis="y", length=0)
     ax.text(-25, 6.15, "Budget 0.80", fontsize=7, fontweight="bold", ha="left")
     ax.text(-25, 2.55, "Budget 1.00", fontsize=7, fontweight="bold", ha="left")
-    ax.set_xlim(0, 130)
+    ax.set_xlim(0, 136)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_ylim(-0.75, 6.5)
     ax.set_xlabel("Share of the dry-season land pool (%)")
@@ -1405,7 +1405,7 @@ def figs3():
 
 
 def figs4():
-    """Fig. S4 - forecast evaluation."""
+    """Fig. S4 - decision-time forecast evaluation for all four allocation crops."""
     t2 = pd.read_csv(T / "Table2_forecast_accuracy.csv")
     fc = pd.read_csv(F / "decision_time_forecasts.csv")
     MCOL = {
@@ -1413,12 +1413,13 @@ def figs4():
         "Persistence": "Persistence_cutoff2",
         "Climatology": "Climatology_cutoff2",
     }
-    MMARK = {"Elastic Net": "o", "Persistence": "D", "Climatology": "s"}
-    fig = plt.figure(figsize=(W, 5.3))
+    fig = plt.figure(figsize=(W, 5.65))
     gs = fig.add_gridspec(
-        2, 6, height_ratios=[1.12, 1], hspace=0.42, wspace=1.2, left=0.07, right=0.985, bottom=0.085, top=0.94
+        2, 8, height_ratios=[1.18, 1], hspace=0.46, wspace=1.05,
+        left=0.065, right=0.99, bottom=0.09, top=0.94
     )
-    for j, c in enumerate(CROPS):
+    forecast_crops = CROPS_A  # four crops forecast in Stage 4, including maize
+    for j, c in enumerate(forecast_crops):
         ax = fig.add_subplot(gs[0, 2 * j : 2 * j + 2])
         g = fc[fc.crop == c]
         lo, hi = min(g.yield_t_ha.min(), g.EN_cutoff2.min(), g.Persistence_cutoff2.min()), max(
@@ -1428,111 +1429,92 @@ def figs4():
         lo, hi = lo - pad, hi + pad
         ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.7, ls=(0, (4, 2)), zorder=1)
         ax.plot(
-            g.yield_t_ha,
-            g.Persistence_cutoff2,
-            "D",
-            ms=3.4,
-            mfc="white",
-            mec=MODEL_COL["Persistence"],
-            mew=0.9,
-            zorder=2,
-            label="Persistence",
+            g.yield_t_ha, g.Persistence_cutoff2, "D", ms=3.0,
+            mfc="white", mec=MODEL_COL["Persistence"], mew=0.8,
+            zorder=2, label="Persistence",
         )
         ax.plot(
-            g.yield_t_ha,
-            g.EN_cutoff2,
-            "o",
-            ms=3.8,
-            color=MODEL_COL["Elastic Net"],
-            mec="white",
-            mew=0.4,
-            zorder=3,
-            label="Elastic Net",
+            g.yield_t_ha, g.EN_cutoff2, "o", ms=3.2,
+            color=MODEL_COL["Elastic Net"], mec="white", mew=0.35,
+            zorder=3, label="Elastic Net",
         )
         r = {m: t2[(t2.crop == c) & (t2.model == m)].iloc[0] for m in ("Elastic Net", "Persistence")}
         ax.text(
-            0.04,
-            0.97,
-            f"Elastic Net  RMSE {r['Elastic Net'].RMSE_t_ha:.2f}, R² {fmt_minus(r['Elastic Net'].R2)}\nPersistence  RMSE {r['Persistence'].RMSE_t_ha:.2f}, R² {fmt_minus(r['Persistence'].R2)}",
-            transform=ax.transAxes,
-            va="top",
-            fontsize=6.2,
-            linespacing=1.4,
+            0.04, 0.97,
+            f"RMSE: EN {r['Elastic Net'].RMSE_t_ha:.2f} | Pers. {r['Persistence'].RMSE_t_ha:.2f}\n"
+            f"R²: EN {fmt_minus(r['Elastic Net'].R2)} | Pers. {fmt_minus(r['Persistence'].R2)}",
+            transform=ax.transAxes, va="top", fontsize=4.8, linespacing=1.3,
         )
         ax.set_xlim(lo, hi)
         ax.set_ylim(lo, hi + 0.17 * (hi - lo))
         ax.set_aspect("equal")
         ax.grid(True)
-        ax.set_axisbelow(True)  # headroom so that the note covers no point
-        ax.set_xlabel("Observed yield (t/ha)")
-        ax.set_title(f'({"abc"[j]}) {CROP_LABEL[c]}', loc="left", fontweight="bold", pad=5)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("Observed yield (t/ha)", fontsize=6)
+        ax.set_title(f'({"abcd"[j]}) {CROP_LABEL[c]}', loc="left", fontweight="bold", pad=4, fontsize=7)
+        ax.tick_params(labelsize=5.5, pad=1)
         if j == 0:
-            ax.set_ylabel("Forecast yield (t/ha)")
-        if j == 2:
-            ax.legend(loc="lower right", handletextpad=0.2, fontsize=6.4)
-    ax = fig.add_subplot(gs[1, 0:3])
-    xs = np.arange(3)
-    wbar = 0.36
+            ax.set_ylabel("Forecast yield (t/ha)", fontsize=6)
+
+    ax = fig.add_subplot(gs[1, 0:4])
+    xs = np.arange(len(forecast_crops))
+    wbar = 0.34
     for k, m in enumerate(["Elastic Net", "Persistence"]):
-        v = [t2[(t2.crop == c) & (t2.model == m)].skill_vs_climatology.iloc[0] for c in CROPS]
+        v = [t2[(t2.crop == c) & (t2.model == m)].skill_vs_climatology.iloc[0] for c in forecast_crops]
+        xloc = xs + (k - 0.5) * (wbar + 0.025)
         ax.bar(
-            xs + (k - 0.5) * (wbar + 0.03),
-            v,
-            wbar,
-            color=MODEL_COL[m],
-            hatch=MODEL_HATCH[m],
-            edgecolor="white",
-            linewidth=0.6,
-            label=m,
+            xloc, v, wbar, color=MODEL_COL[m], hatch=MODEL_HATCH[m],
+            edgecolor="white", linewidth=0.5, label=m,
         )
-        for xi, vi in zip(xs + (k - 0.5) * (wbar + 0.03), v):
-            ax.text(xi, vi + 0.012, f"{vi:.2f}", ha="center", va="bottom", fontsize=6.5)
+        for xi, vi in zip(xloc, v):
+            ax.text(xi, vi + 0.012, f"{vi:.2f}", ha="center", va="bottom", fontsize=5.5)
     ax.set_xticks(xs)
-    ax.set_xticklabels([CROP_LABEL[c] for c in CROPS])
+    ax.set_xticklabels([CROP_LABEL[c] for c in forecast_crops], fontsize=6)
     ax.set_ylim(0, 0.64)
-    ax.set_yticks([0, 0.1, 0.2, 0.3, 0.4, 0.5])
-    ax.set_ylabel("Skill vs climatology (0 = no better)")
+    ax.set_yticks([0, 0.2, 0.4, 0.6])
+    ax.tick_params(axis="y", labelsize=5.5)
+    ax.set_ylabel("Skill vs climatology", fontsize=6)
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.legend(loc="upper left", ncol=2, handlelength=1.4, columnspacing=1, bbox_to_anchor=(-0.02, 1.02))
-    panel(ax, "d", "Skill, 2023–2025 (48 forecasts per crop)")
-    ax = fig.add_subplot(gs[1, 3:6])
-    pos = []
-    data = []
-    cols = []
-    for j, c in enumerate(CROPS):
+    ax.legend(loc="upper left", ncol=2, handlelength=1.2, columnspacing=0.8, fontsize=5.5,
+              bbox_to_anchor=(-0.02, 1.03), frameon=False)
+    panel(ax, "e", "Forecast skill, 2023–2025 (48 forecasts per crop)")
+
+    ax = fig.add_subplot(gs[1, 4:8])
+    pos, data, cols = [], [], []
+    models = list(MCOL)
+    for j, c in enumerate(forecast_crops):
         g = fc[fc.crop == c]
-        for k, m in enumerate(MCOL):
+        for k, m in enumerate(models):
             pos.append(j * 4 + k)
             data.append((100 * (g[MCOL[m]] - g.yield_t_ha) / g.yield_t_ha).to_numpy())
             cols.append(MODEL_COL[m])
     bp = ax.boxplot(
-        data,
-        positions=pos,
-        widths=0.62,
-        patch_artist=True,
-        showfliers=True,
-        flierprops=dict(marker="o", ms=2, mfc=MUTED, mec="none"),
-        medianprops=dict(color=INK, lw=1),
-        whiskerprops=dict(color=MUTED, lw=0.7),
-        capprops=dict(color=MUTED, lw=0.7),
-        boxprops=dict(linewidth=0.5, edgecolor="white"),
+        data, positions=pos, widths=0.58, patch_artist=True, showfliers=True,
+        flierprops=dict(marker="o", ms=1.7, mfc=MUTED, mec="none"),
+        medianprops=dict(color=INK, lw=0.8),
+        whiskerprops=dict(color=MUTED, lw=0.6),
+        capprops=dict(color=MUTED, lw=0.6),
+        boxprops=dict(linewidth=0.45, edgecolor="white"),
     )
     for patch, colr, k in zip(bp["boxes"], cols, range(len(cols))):
         patch.set_facecolor(colr)
         patch.set_hatch(list(MODEL_HATCH.values())[k % 3])
-    ax.axhline(0, color=MUTED, lw=0.6)
-    ax.set_xticks([1, 5, 9])
-    ax.set_xticklabels([CROP_LABEL[c] for c in CROPS])
-    ax.tick_params(axis="x", length=0)
-    ax.set_ylabel("Forecast error (% of observed yield)")
+    ax.axhline(0, color=MUTED, lw=0.55)
+    ax.set_xticks([1, 5, 9, 13])
+    ax.set_xticklabels([CROP_LABEL[c] for c in forecast_crops], fontsize=6)
+    ax.tick_params(axis="x", length=0, pad=2)
+    ax.tick_params(axis="y", labelsize=5.5)
+    ax.set_ylabel("Forecast error (% of observed yield)", fontsize=6)
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
     for m in MCOL:
-        ax.bar([np.nan], [np.nan], color=MODEL_COL[m], hatch=MODEL_HATCH[m], edgecolor="white", label=m)
-    ax.legend(loc="upper left", ncol=3, handlelength=1.3, columnspacing=1, bbox_to_anchor=(-0.02, 1.02))
+        ax.bar([np.nan], [np.nan], color=MODEL_COL[m], hatch=MODEL_HATCH[m],
+               edgecolor="white", label=m)
+    ax.legend(loc="upper left", ncol=3, handlelength=1.0, columnspacing=0.5,
+              fontsize=5.0, bbox_to_anchor=(-0.02, 1.03), frameon=False)
     ax.set_ylim(top=ax.get_ylim()[1] * 1.35)
-    panel(ax, "e", "Error distribution by model")
+    panel(ax, "f", "Forecast error distribution by model")
     save(fig, "FigS4_forecasts")
 
 
@@ -1545,22 +1527,26 @@ def figs5():
     fig, (ax, ax2) = plt.subplots(
         1, 2, figsize=(W, 2.9), gridspec_kw=dict(wspace=0.26, left=0.075, right=0.985, bottom=0.19, top=0.88)
     )
+    high = gm[(gm.plan=="free") & (gm.budget_ratio==0.8) & (gm.objective=="gross_margin_potato_high")].copy()
+    high["potato_price_Tk_per_kg"] = econ[("Potato","price_high")]
+    if high.potato_price_Tk_per_kg.iloc[0] > sw.potato_price_Tk_per_kg.max():
+        sw = pd.concat([sw,high],ignore_index=True)
     for c, col, mk in zip(CROPS_A + ["Fallow"], LAND_COLS, ["o", "s", "^", "v", "D"]):
         colr = "#8a8984" if c == "Fallow" else CROP_COL[c]
         ax.plot(sw.potato_price_Tk_per_kg, sw[col], color=colr, lw=1.6, marker=mk, ms=2.6, markevery=4)
         ax.text(
-            34.4, sw[col].iloc[-1], "Fallow" if c == "Fallow" else CROP_LABEL[c], va="center", fontsize=6.6
+            35.2, sw[col].iloc[-1], "Fallow" if c == "Fallow" else CROP_LABEL[c], va="center", fontsize=6.6
         )
     for key, lab in [("price_low", "low"), ("price_mid", "mid"), ("price_high", "high")]:
         p = float(econ[("Potato", key)])
         ax.axvline(p, color=MUTED, lw=0.6, ls=(0, (2, 2)))
         ax.text(p + 0.3, 62, lab, ha="left", va="center", fontsize=MIN_PT, color=MUTED)
-    ax.set_xlim(6, 39.5)
+    ax.set_xlim(6, 41)
     ax.set_xticks([6, 10, 14, 18, 22, 26, 30, 34])
     ax.set_ylim(0, 65)
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.spines["bottom"].set_bounds(6, 34)
+    ax.spines["bottom"].set_bounds(6, 35)
     ax.set_xlabel("Potato harvest-time price (Tk per kg)")
     ax.set_ylabel("Share of the land pool (%)")
     ax.xaxis.set_label_coords(0.42, -0.15)
@@ -1599,9 +1585,9 @@ def figs5():
     ax2.set_xticks(xs)
     ax2.set_xticklabels(
         [
-            f'Low\nTk {econ[("Potato","price_low")]:g}',
-            f'Mid\nTk {econ[("Potato","price_mid")]:g}',
-            f'High\nTk {econ[("Potato","price_high")]:g}',
+            f'Low\nTk {econ[("Potato","price_low")]:.2f}',
+            f'Mid\nTk {econ[("Potato","price_mid")]:.2f}',
+            f'High\nTk {econ[("Potato","price_high")]:.2f}',
         ]
     )
     ax2.set_xlim(-0.3, 2.3)

@@ -1,0 +1,45 @@
+PASS climate cells: identical-series pairs 6 pairs; distinct=11
+PASS fixed effects: coef, clustered SE, p, within-R2 vs statsmodels LSDV max gap 6.72e-13
+PASS PM sensitivity counts fixed_NIR [2, 7, 13, 0, 4]
+PASS PM sensitivity counts PM_deficit_mean_2023_2025 [4, 10, 14, 0, 6]
+PASS PM sensitivity counts PM_deficit_mean_2015_2025 [4, 10, 14, 0, 4]
+PASS PM single-year ranges ['4-7', '7-13', '14-14', '0-0', '4-7']
+PASS RAWSI zscore 
+PASS RAWSI without 2018 
+PASS RAWSI equal weights, min-max 
+PASS RAWSI without groundwater Spearman 0.6618
+PASS Boro water share 
+PASS Spearman RAWSI vs Boro share 0.6029
+PASS FAO-56 Example 18 reproduced by the check's own ET0 code 3.880 mm/day (published 3.9)
+PASS seasonal ET0 of all 704 crop-seasons re-summed from daily data max gap 1.7e-13 mm
+PASS FAO-56 NIR = max(0, ETc - Peff) + percolation max gap 1.1e-13
+PASS Table 2 RMSE, MAE, R2 vs sklearn (four forecasts) max gap 2.2e-16
+PASS district-trend forecast (closed-form slope) max gap 6.0e-13
+PASS Table 3 plans re-solved (fractions, land inequality, dual simplex; 12 plans, four crops) max gap 3.1e-06
+PASS model with and without maize re-solved (24 plans) max gap 3.1e-06
+PASS Table S6b smallest fallow share re-solved (max cropped land) max gap 3.4e-14
+PASS AWD fallow curve re-solved (smallest fallow, full-Boro infeasibility; 252 rows) max gap 1.1e-14
+PASS AWD scenarios re-solved (optimised quantity, 204 plans) max gap 3.2e-06
+PASS water value vs irrigation charges (Tk per m3) recomputed max gap 7.1e-15
+PASS tornado: main case, potato and procurement prices re-solved; AWD bars match the AWD curve max gap 5.7e-14
+PASS six-crop variant with lentil and mustard re-solved (144 plans: smallest fallow and optimised quantity) max gap 3.4e-06
+PASS lentil and mustard input: 352 rows, acre-to-hectare conversion, three documented replacements 
+PASS water shadow price (food energy, budget 0.80) vs finite difference max gap 5.3e-12 million kcal per 1000 m3
+PASS budget-response curves re-solved (optimised quantity, 12 budgets x 2 plans) max gap 3.2e-06
+PASS energy-margin frontier: end points equal the two optima, monotone 
+PASS regional yield and area by year from the panel max gap 3.6e-15
+PASS yield-predictor correlations (pooled; within district via residuals on district dummies) max gap 3.3e-16
+PASS wheat-cost sensitivity (-20%, reported, +20%) re-solved max gap 3.2e-06
+PASS maize price x cost sensitivity re-solved (36 plans) max relative gap 4.8e-08
+PASS Table S6a feasibility grid from raw files 
+PASS decision-time oracle plans re-solved with the dual robust formulation (food energy, budgets 0.8 and 1.0, all NIR sets) 1728 plans; max relative gap 2.6e-08; feasibility mismatches 0
+PASS Elastic Net plans scored with true yields (nominal NIR, 288 plans) max relative gap 3.8e-08
+PASS Table 4 regret differences and t-test p-values (scipy ttest_1samp on district means) max gap 1.3e-07
+PASS climate predictors re-derived from the 16 raw NASA files (season rain, Tmin) max gap 1.1e-13
+PASS districts with wheat / potato / maize at the area limit, least-fallow plan at budget 0.80 (table S4 vs pure minimum-fallow LP) 14 / 0 / 8
+PASS floor x crop-limit grid: infeasible districts and smallest fallow (56 runs, minimum-fallow LP written here) max gap 7.1e-15 pp
+PASS AWD saving x yield grid: smallest fallow with the AWD coefficient and the budget at conventional demand (32 runs) max gap 7.1e-15 pp
+PASS Elastic Net: baseline plus predictor contributions reproduce all 192 decision-time forecasts max gap 7.1e-15 t/ha
+PASS land-accounting check: largest irrigated area without a land balance, and land pool minus smallest fallow (budgets 0.8, 0.9) max gap 6.8e-13 thousand ha
+PASS simple allocation rules (proportional cut; Boro first to its floor): irrigated area recomputed (budgets 0.8, 0.9) max gap 2.3e-13 thousand ha
+ALL PASS

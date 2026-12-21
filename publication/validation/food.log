@@ -1,0 +1,11 @@
+PASS Four-crop coefficients match independent FCT conversions Code=[3450.0, 3440.0, 554.4, 3440.0]; independently derived=[3450.0, 3440.0, 554.4, 3440.0]
+PASS Lentil coefficient equals 2,298.25 kcal/kg grain 2298.25000
+PASS Mustard coefficient equals 3,150 kcal/kg seed (oil-equivalent upper bound) 3150.00000
+PASS Six-crop coefficient formula is present in model KCAL6 uses dal recovery for lentil and seed-fat fraction for mustard
+PASS Boro paddy-to-husked conversion is 0.65 MILL=0.65
+PASS Boro gross-margin conversion uses inverse milling recovery 1 tonne of BBS husked-rice yield is converted to paddy-equivalent kg for paddy-based prices/costs
+PASS Food-energy coefficient is not divided by 0.65 BBS yield is already reported as husked rice; applying the paddy conversion again would double-adjust energy
+PASS Table 3 food energy independently recomputed from crop production 12 plans; maximum gap=7.105e-15 trillion kcal
+PASS Six-crop scenario table has 144 cases 144 cases; all food-energy values finite
+PASS Existing full independent model validation 44 PASS lines; six-crop 144-plan re-solve included
+ALL PASS (10 food-energy checks; 44 existing independent checks)

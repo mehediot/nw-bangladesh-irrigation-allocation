@@ -1,8 +1,5 @@
-# written by every run
-generated/
-verification/
-
-# Python and Jupyter
+/generated/
+/verification/
 __pycache__/
 .ipynb_checkpoints/
 .venv/

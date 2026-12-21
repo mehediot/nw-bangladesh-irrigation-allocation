@@ -553,7 +553,7 @@ TABLES = {
     "Table2": table2,
     "Table3": table3,
     "Table4": table4,
-    "Fig5": fig5_values,  # the values plotted in Fig. 5 (Table 5 of earlier drafts)
+    "Fig5": fig5_values,  # the values plotted in Fig. 5
     "TableS2": table_s2,
     "TableS3": table_s3,
     "TableS4": table_s4,

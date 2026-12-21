@@ -1,0 +1,90 @@
+{
+  "checks": {
+    "Main panel completeness": {
+      "passed": true,
+      "detail": "528 rows; 16 districts"
+    },
+    "Maize panel completeness": {
+      "passed": true,
+      "detail": "176 rows; 16 districts x 11 years"
+    },
+    "Lentil/mustard panel completeness": {
+      "passed": true,
+      "detail": "352 rows; 16 districts x 2 crops x 11 years"
+    },
+    "District coverage consistent": {
+      "passed": true,
+      "detail": "All three crop datasets contain the same 16 districts"
+    },
+    "Maize acre-hectare conversion within rounding": {
+      "passed": true,
+      "detail": "Small differences are consistent with stored area rounding"
+    },
+    "Lentil/mustard acre-hectare conversion": {
+      "passed": true,
+      "detail": "Conversion factor 0.40468564224"
+    },
+    "Baseline reference years": {
+      "passed": true,
+      "detail": "2023-2025 mean area is used for the baseline"
+    },
+    "Four-crop pool reproduced": {
+      "passed": true,
+      "detail": "2,411,435.758 ha"
+    },
+    "Six-crop pool reproduced": {
+      "passed": true,
+      "detail": "2,698,670.263 ha"
+    },
+    "Main-model area shares close to 100%": {
+      "passed": true,
+      "detail": "12 Table 3 plans checked"
+    },
+    "All six-crop allocations reconcile to pool": {
+      "passed": true,
+      "detail": "144 allocation scenarios checked"
+    },
+    "Table S19 accounting identity": {
+      "passed": true,
+      "detail": "Land-balance and no-land-balance cropped-area totals coincide for rho=0.8 and 0.9"
+    },
+    "Dry-season area components reconcile": {
+      "passed": true,
+      "detail": "All 16 district rows"
+    },
+    "Dry-season area exceeds NCA in all 16 districts": {
+      "passed": true,
+      "detail": "Minimum=104.09%; maximum=158.03%"
+    },
+    "BBS 2022-23 net-cropped-area identity": {
+      "passed": true,
+      "detail": "Net cropped area = single + double + triple + quadruple cropped area"
+    },
+    "BBS 2022-23 gross-cropped-area identity": {
+      "passed": true,
+      "detail": "Gross cropped area = single + 2(double) + 3(triple) + 4(quadruple)"
+    },
+    "Independent 16-district LP reproduces Table S19": {
+      "passed": true,
+      "detail": "Maximum discrepancy=9.095e-13 thousand ha"
+    }
+  },
+  "metrics": {
+    "four_crop_baseline_harvested_area_pool_2023_25_ha": 2411435.7582001532,
+    "six_crop_baseline_harvested_area_pool_2023_25_ha": 2698670.263489271,
+    "lentil_mustard_incremental_harvested_area_2023_25_ha": 287234.5052891178,
+    "four_crop_pool_pct_of_2022_23_NCA": 95.53932225647137,
+    "six_crop_pool_pct_of_2022_23_NCA": 106.91934342049252,
+    "BBS_2022_23_net_cropped_area_ha": 2524024.35065088,
+    "BBS_2022_23_gross_cropped_area_ha": 5537718.328412159,
+    "BBS_2022_23_cropping_intensity_pct": 219.40035273368605,
+    "BBS_2022_23_current_fallow_physical_area_ha": 59488.78940928,
+    "BBS_2022_23_four_model_crop_dry_season_area_ha": 2394008.71269964,
+    "BBS_2022_23_four_model_crop_dry_season_area_pct_of_NCA": 94.84879160039051,
+    "BBS_2022_23_all_dry_season_crop_area_ha": 3001803.8561411197,
+    "BBS_2022_23_all_dry_season_area_pct_of_NCA": 118.92916966676856,
+    "TableS19_min_unallocated_harvested_area_at_80pct_budget_ha": 448205.8454549992,
+    "TableS19_min_unallocated_harvested_area_at_90pct_budget_ha": 126560.37555591436,
+    "independent_TableS19_max_gap_thousand_ha": 9.094947017729282e-13
+  }
+}

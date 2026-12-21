@@ -45,8 +45,8 @@ Outputs (generated/extensions/):
   ext_32_land_accounting_check.csv        largest irrigated area with no land balance (budgets 0.80 and 0.90)
   ext_33_rule_baselines.csv               two simple allocation rules against the optimised plans
   ext_34_district_fallow_map.csv          smallest fallow share by district at 10% and 20% cuts, and with AWD (Fig. 3 maps)
-  ext_35_depletion_budget.csv             budget as net depletion (Boro coefficient lowered by return flow); one regional budget
-  ext_36_awd_depletion.csv                AWD under a net-depletion budget, by the share of the saving that would have returned
+  ext_35_depletion_budget.csv             illustrative Boro-only return-flow-adjusted NIR proxy sensitivity; one regional benchmark
+  ext_36_awd_depletion.csv                AWD sensitivity under the return-flow-adjusted NIR proxy (not a measured depletion model)
 """
 import argparse
 from pathlib import Path
@@ -1119,11 +1119,13 @@ _reg = awd_curve[np.isclose(awd_curve.water_saving, 0.2) & np.isclose(awd_curve.
 assert abs((dist_map.min_fallow_pct_budget_0_80_awd_half_20pct * dist_map.land_pool_ha).sum() / A_TOTAL - _reg) < 1e-9
 dist_map.to_csv(O / "ext_34_district_fallow_map.csv", index=False)
 
-# ext_35: the budget counted as net depletion of the aquifer. About a third of dry-season irrigation in
-# northwest Rajshahi returns to the aquifer, mostly from rice fields (Tulip et al. 2022). Lowering only the
-# Boro coefficient by a return share r (0, half of a third, a third), with the other crops unchanged, is a
-# bound that favours Boro: return flow from the other crops would narrow the gap again. Budget and plans
-# both use the lowered coefficient, so rho is a share of baseline depletion.
+# ext_35: illustrative return-flow-adjusted NIR proxy sensitivity, NOT a measured aquifer-depletion budget.
+# Tulip et al. (2022) estimate about 33% of total irrigation becomes return flow in Rajshahi. That fraction
+# is not directly interchangeable with the CSIRO field-level NIR coefficients, which exclude conveyance
+# losses and irrigation efficiencies. Here it is used only as a transparent proxy sensitivity: only the Boro
+# coefficient is reduced by r (0, 0.165, 0.33), while other crops are unchanged. This is a Boro-favouring
+# bound; return flow from other crops would also alter the comparison. rho remains a share of this proxy
+# baseline, not a share of measured groundwater pumping or aquifer depletion.
 E0_REGION = sum(1000 * area0[d] @ (y_main[d] * KCAL_A) for d in DISTRICTS) / 1e12
 dep_rows = []
 for r_ in (0.0, 0.165, 0.33):
@@ -1206,11 +1208,11 @@ for rho in (0.8, 0.9):  # r = 0 is the main model
     assert abs(_m0.loc[rho, "min_fallow_pct"] - ref) < 1e-9, rho
 dep_table.to_csv(O / "ext_35_depletion_budget.csv", index=False)
 
-# ext_36: AWD under a net-depletion budget. AWD saves water mainly by cutting percolation, part of which
-# would have returned to the aquifer (Mojid and Mainuddin 2021; Tulip et al. 2022). The budget and the
-# conventional Boro coefficient count net depletion (return share 0.33, as in ext_35); on the AWD area the
-# Boro coefficient falls by the saving s times the requirement times (1 - q), q being the share of the
-# saving that would have returned. q = 0 counts the whole saving; q = 1 counts none of it.
+# ext_36: AWD sensitivity under the illustrative return-flow-adjusted NIR proxy from ext_35; not a measured
+# aquifer-depletion model. The conventional Boro proxy coefficient uses r=0.33. On the AWD area it falls by
+# s times the requirement times (1-q), where q is the assumed share of the AWD saving that would have
+# returned to the aquifer. q=0 counts the whole saving in the proxy; q=1 counts none. These q values are
+# sensitivity settings, not measured local return-flow shares.
 R_RET = 0.33
 awd_dep_rows = []
 for q_ in (0.0, 0.33, 0.67, 1.0):
@@ -1286,7 +1288,18 @@ for (rho, plan), g in shadow[shadow.objective == "gross_margin"].groupby(["budge
         row[f"median_value_over_{k}_high"] = v.median() / hi
     wv_rows.append(row)
 water_value = pd.DataFrame(wv_rows)
-assert abs(per_m3["bmda_dtw_hourly_charge"][0] - 125 / 201.6) < 1e-9 and abs(per_m3["bmda_dtw_hourly_charge"][1] - 85 / 50.4) < 1e-9
+assert (
+    abs(
+        per_m3["bmda_dtw_hourly_charge"][0]
+        - float(chg.loc["bmda_dtw_hourly_charge", "high"])
+        / m3h(chg.loc["bmda_dtw_hourly_charge", "discharge_high_L_per_min"])
+    ) < 1e-9
+    and abs(
+        per_m3["bmda_dtw_hourly_charge"][1]
+        - float(chg.loc["bmda_dtw_hourly_charge", "low"])
+        / m3h(chg.loc["bmda_dtw_hourly_charge", "discharge_low_L_per_min"])
+    ) < 1e-9
+)
 water_value.to_csv(O / "ext_27_water_value_vs_charges.csv", index=False)
 
 # ---------------------------------------------------------------------------

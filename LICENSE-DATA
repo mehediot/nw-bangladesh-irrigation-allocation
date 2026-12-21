@@ -2,7 +2,7 @@ Data licence
 
 The data files created for this work (the files in inputs/ that were compiled
 or derived by the authors, the files in evidence/, and all outputs in
-reference/ and in generated/ after a run) are licensed under the
+forecast_inputs/, publication/ and generated/ after a run) are licensed under the
 Creative Commons Attribution 4.0 International licence (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
 
