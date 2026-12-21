@@ -1,5 +1,5 @@
 {
-  "title": "Code and data for: Multi-crop land allocation under irrigation cuts in northwest Bangladesh: yield forecasts, robust optimisation and water-saving options",
+  "title": "Code and data for: Robust crop allocation under irrigation constraints: Yield forecasts and water-saving strategies in northwest Bangladesh",
   "upload_type": "software",
   "description": "This software and data package supports a study of irrigation-constrained crop allocation in 16 districts of northwest Bangladesh. The analysis evaluates trade-offs among harvested area, food energy and net return in constant FY2025–26 taka. It examines yield forecasts, uncertainty in irrigation requirements, alternate wetting and drying, and crop diversification. The package includes 26 publication CSVs and 14 figures. The reproduction script uses stored climate, scarcity, hindcast and forecast outputs to rerun the allocation and reporting stages. Code is licensed under MIT. Study data and outputs are licensed under CC BY 4.0, subject to the third-party terms in LICENSE-DATA.",
   "creators": [
